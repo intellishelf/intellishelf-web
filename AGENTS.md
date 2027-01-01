@@ -982,6 +982,8 @@ In restricted ChatGPT Work Linux environments, if headless Chromium fails with E
 
 E2E test credentials come from `tests/support/credentials.ts`; never assign literals to password-named variables (secret scanners flag them).
 
+Run E2E tests with `npm run test:e2e`, with the app and API already running. It first installs the Chromium build that the repo's Playwright version needs, and skips the download if that build is already there. Pass arguments after `--`, such as `npm run test:e2e -- -g TC-03`.
+
 **Current State:** No testing framework set up.
 
 **Recommended Setup (future):**
