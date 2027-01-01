@@ -88,6 +88,10 @@ const BookDetail = () => {
         description: editForm.description || undefined,
         annotation: editForm.annotation || undefined,
         status: book!.status,
+        // The update replaces the whole book, so fields without an input here are sent back as loaded.
+        tags: book!.tags ?? undefined,
+        startedReadingDate: book!.startedReadingDate ?? undefined,
+        finishedReadingDate: book!.finishedReadingDate ?? undefined,
       },
     }, {
       onSuccess: () => {
