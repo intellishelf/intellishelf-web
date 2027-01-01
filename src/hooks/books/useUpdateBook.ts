@@ -3,8 +3,11 @@ import { toast } from 'sonner';
 import api from '@/lib/api';
 import type { Book, BookFormData } from '@/types/book';
 
+// An array keeps each tag as it is; a string is comma-separated form input.
+type BookUpdateData = Omit<BookFormData, 'tags'> & { tags?: string | string[] };
+
 // Helper to convert BookFormData to FormData for backend
-const toFormData = (data: BookFormData): FormData => {
+const toFormData = (data: BookUpdateData): FormData => {
   const formData = new FormData();
 
   // Add required field
@@ -32,7 +35,9 @@ const toFormData = (data: BookFormData): FormData => {
   }
 
   if (data.tags) {
-    const tagsArray = data.tags.split(',').map(t => t.trim()).filter(Boolean);
+    const tagsArray = Array.isArray(data.tags)
+      ? data.tags
+      : data.tags.split(',').map(t => t.trim()).filter(Boolean);
     tagsArray.forEach(tag => formData.append('tags', tag));
   }
 
@@ -48,7 +53,7 @@ export const useUpdateBook = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: BookFormData }) => {
+    mutationFn: ({ id, data }: { id: string; data: BookUpdateData }) => {
       const formData = toFormData(data);
       // Backend expects PUT with FormData
       return fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'}/api/books/${id}`, {
