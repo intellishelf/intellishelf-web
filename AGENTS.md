@@ -982,6 +982,8 @@ In restricted ChatGPT Work Linux environments, if headless Chromium fails with E
 
 E2E test credentials come from `tests/support/credentials.ts`; never assign literals to password-named variables (secret scanners flag them).
 
+To run Playwright with an already installed Chromium, set `PW_CHROMIUM_PATH` to its executable. Without it, Playwright uses its own build.
+
 **Current State:** No testing framework set up.
 
 **Recommended Setup (future):**
