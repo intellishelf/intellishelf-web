@@ -25,21 +25,11 @@ export default defineConfig({
         {
           name: 'API',
           command:
-            'cd ../intellishelf-api && docker compose up -d --wait mongodb azurite && dotnet run --project src/Intellishelf.Api --no-launch-profile',
+            'cd ../intellishelf-api && docker compose up -d --wait mongodb azurite && dotnet run --project src/Intellishelf.Api --launch-profile e2e',
           url: `${API_URL}/api/health`,
           // The first run may pull Docker images and restore packages.
           timeout: 300_000,
           stdout: 'pipe',
-          env: {
-            ASPNETCORE_ENVIRONMENT: 'Development',
-            ASPNETCORE_URLS: API_URL,
-            // Both must be set: the API's own configuration may point at live accounts.
-            Database__ConnectionString: 'mongodb://admin:admin@localhost:27017/?authSource=admin&directConnection=true',
-            Azure__StorageConnectionString: 'UseDevelopmentStorage=true',
-            // Keep test data apart from local development data.
-            Database__DatabaseName: 'intellishelf-e2e',
-            Azure__StorageContainer: 'intellishelf-e2e',
-          },
         },
         {
           name: 'Web',
