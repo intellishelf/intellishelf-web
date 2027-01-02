@@ -982,7 +982,9 @@ In restricted ChatGPT Work Linux environments, if headless Chromium fails with E
 
 E2E test credentials come from `tests/support/credentials.ts`; never assign literals to password-named variables (secret scanners flag them).
 
-Run E2E tests with `npm run test:e2e`, with the app and API already running. It first installs the Chromium build that the repo's Playwright version needs, and skips the download if that build is already there. Pass arguments after `--`, such as `npm run test:e2e -- -g TC-03`.
+Run E2E tests with `npm run test:e2e`. Docker must be running, and the `intellishelf-api` repo must be cloned next to this one. Playwright starts MongoDB, Azurite, the API (port 8180) and the web app (port 3100), and stops the API and web app afterwards. The specs use a separate local database, so an app you already run on ports 3000 and 8080 is not touched. To test an app that is already running instead, set `BASE_URL` and `API_BASE_URL`, such as `BASE_URL=http://localhost:3000 API_BASE_URL=http://localhost:8080/api npm run test:e2e`; the specs then write to the database that API uses.
+
+The command first installs the Chromium build that the repo's Playwright version needs, and skips the download if that build is already there. Pass arguments after `--`, such as `npm run test:e2e -- -g TC-03`.
 
 **Current State:** No testing framework set up.
 
