@@ -1,8 +1,17 @@
 import { deflateSync } from 'node:zlib';
-import { test, expect, type Page } from '@playwright/test';
+import {
+  test,
+  expect,
+  type Page,
+  type PlaywrightTestArgs,
+  type PlaywrightWorkerArgs,
+} from '@playwright/test';
 import { newTestAccount } from './support/credentials';
 
 const API_BASE_URL = process.env.API_BASE_URL ?? 'http://localhost:8080/api';
+
+type PlaywrightFixtures = Pick<PlaywrightWorkerArgs, 'playwright'>;
+type PageFixtures = Pick<PlaywrightTestArgs, 'page'>;
 
 type Seed = {
   key: string;
@@ -142,7 +151,7 @@ test.describe('Book card status badge pinned to bottom-left', () => {
   const ids: Record<string, string> = {};
   let abortedCoverUrl = '';
 
-  test.beforeAll(async ({ playwright }) => {
+  test.beforeAll(async ({ playwright }: PlaywrightFixtures): Promise<void> => {
     const api = await playwright.request.newContext({ baseURL: API_BASE_URL.replace(/\/?$/, '/') });
     const reg = await api.post('auth/register', { data: account });
     expect(reg.ok()).toBeTruthy();
@@ -166,7 +175,7 @@ test.describe('Book card status badge pinned to bottom-left', () => {
     await api.dispose();
   });
 
-  test.afterAll(async ({ playwright }) => {
+  test.afterAll(async ({ playwright }: PlaywrightFixtures): Promise<void> => {
     const api = await playwright.request.newContext({ baseURL: API_BASE_URL.replace(/\/?$/, '/') });
     for (const id of Object.values(ids)) {
       await api.delete(`books/${id}`, { headers: { Authorization: `Bearer ${token}` } });
@@ -174,7 +183,7 @@ test.describe('Book card status badge pinned to bottom-left', () => {
     await api.dispose();
   });
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page }: PageFixtures): Promise<void> => {
     expect(abortedCoverUrl).toBeTruthy();
     await page.route(abortedCoverUrl, (route) => route.abort());
     await page.setViewportSize({ width: 1100, height: 900 });
@@ -186,7 +195,7 @@ test.describe('Book card status badge pinned to bottom-left', () => {
     await expect(page.getByTestId('book-card')).toHaveCount(SEEDS.length);
   });
 
-  test('TC-01 badge sits at the card bottom-left under the text', async ({ page }) => {
+  test('TC-01 badge sits at the card bottom-left under the text', async ({ page }: PageFixtures): Promise<void> => {
     for (const c of await readCards(page)) {
       expect(Math.abs(c.status.x - c.title.x)).toBeLessThanOrEqual(TOLERANCE);
       expect(c.status.y).toBeGreaterThanOrEqual(bottom(c.author) - TOLERANCE);
@@ -194,14 +203,14 @@ test.describe('Book card status badge pinned to bottom-left', () => {
     }
   });
 
-  test('TC-02 badges align across a row with mixed title lengths and a missing author', async ({ page }) => {
+  test('TC-02 badges align across a row with mixed title lengths and a missing author', async ({ page }: PageFixtures): Promise<void> => {
     const cards = await readCards(page);
     const rows = groupRows(cards);
     expect(rows.some((row) => row.some((c) => c.authorText === 'Unknown Author'))).toBe(true);
     expectAlignedBadges(rows);
   });
 
-  test('TC-03 badges and posters stay aligned with loaded, missing and failed covers', async ({ page }) => {
+  test('TC-03 badges and posters stay aligned with loaded, missing and failed covers', async ({ page }: PageFixtures): Promise<void> => {
     await expect(page.getByTestId('book-card').filter({ hasText: 'No cover' }).first()).toBeVisible();
     const aborted = page.getByTestId('book-card').filter({ hasText: 'Ink' });
     await expect
@@ -230,7 +239,7 @@ test.describe('Book card status badge pinned to bottom-left', () => {
     }
   });
 
-  test('TC-04 two-line titles never collide with the author or the badge', async ({ page }) => {
+  test('TC-04 two-line titles never collide with the author or the badge', async ({ page }: PageFixtures): Promise<void> => {
     const cards = await readCards(page);
     const twoLine = cards.filter((c) => c.title.height > cards.reduce((m, x) => Math.min(m, x.title.height), Infinity) * 1.5);
     expect(twoLine.length).toBeGreaterThan(0);
@@ -250,7 +259,7 @@ test.describe('Book card status badge pinned to bottom-left', () => {
     expect(lineClamps).toBe('2');
   });
 
-  test('TC-05 hover actions stay on the poster and clicking opens the book', async ({ page }) => {
+  test('TC-05 hover actions stay on the poster and clicking opens the book', async ({ page }: PageFixtures): Promise<void> => {
     const b1 = page.getByTestId('book-card').filter({ hasText: SEEDS[0].title });
     const poster = b1.getByTestId('book-card-poster');
     await poster.hover();
@@ -277,7 +286,7 @@ test.describe('Book card status badge pinned to bottom-left', () => {
     await expect(page).toHaveURL(new RegExp(`/book/${ids.B3}$`));
   });
 
-  test('TC-06 badges align at every column count', async ({ page }) => {
+  test('TC-06 badges align at every column count', async ({ page }: PageFixtures): Promise<void> => {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       const grid = page.getByTestId('book-card').first().locator('xpath=..'); // the grid container is the card's parent
